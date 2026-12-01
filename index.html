@@ -187,7 +187,7 @@ async function ai(p){
       clearTimeout(to);
       if(r.ok){let j;try{j=JSON.parse((await r.json()).candidates[0].content.parts[0].text)}catch(e){throw new Error("FATAL A IA devolveu uma resposta inválida. Tenta outra vez.")}return j}
       if(r.status==401){const cd=prompt("Código de acesso do Promer:");if(cd){try{localStorage.setItem("promer.code",cd)}catch(e){}}throw new Error("FATAL Código de acesso necessário. Tenta outra vez.")}
-      if(r.status!=503&&r.status!=429&&r.status<500)throw new Error("FATAL A IA respondeu com erro "+r.status+". Confirma a chave e o modelo em config.js.");
+      if(r.status!=503&&r.status!=429&&r.status<500){let em="";try{const e=await r.json();em=(e.error&&e.error.message)||(typeof e.error=="string"?e.error:"")}catch(x){}throw new Error("FATAL Erro "+r.status+(em?": "+em.slice(0,140):(MODE=="proxy"?": o servidor /api/ai não foi encontrado. Confirma que a pasta api foi publicada.":". Confirma o modelo e a chave em config.js.")))}
       msg="A IA está sobrecarregada (erro "+r.status+"). Tenta daqui a um minuto ou usa um modelo mais leve em config.js."
     }catch(e){clearTimeout(to);if(String(e.message).startsWith("FATAL "))throw new Error(e.message.slice(6));msg=e.name=="AbortError"?"A IA demorou mais de 40 segundos. Usa um modelo mais leve em config.js.":"Sem ligação à IA. Verifica a internet."}
     if(n<2)await sleep(1500*(n+1))
@@ -232,7 +232,7 @@ async function sortear(from,easier){
   const words=["Escrever","Estudar","Ler","Criar","Enviar","Praticar"];let i=0;const iv=setInterval(()=>{$("#wt").textContent=words[i++%6];S.tick()},150);
   let c,err;const t0=Date.now();try{c=await genChallenge(easier)}catch(e){err=e}
   await sleep(Math.max(0,1700-(Date.now()-t0)));clearInterval(iv);
-  if(err){wipeClose();busy=false;toast(err.message&&err.message.length<160?err.message:"Não consegui falar com a IA. Verifica a ligação e a chave em config.js.");return}
+  if(err){wipeClose();busy=false;toast(err.message&&err.message.length<220?err.message:"Não consegui falar com a IA. Verifica a ligação e a chave em config.js.");return}
   $("#wt").textContent="Aceito.";S.pop();await sleep(650);
   D.cur={categoria:c.categoria,titulo:c.titulo,descricao:c.descricao,dias:Math.max(1,Math.min(7,Math.round(+c.dias)||2)),start:Date.now(),tries:1,perguntas:c.perguntas};D.titles.push(c.titulo);if(from.id=="imp")D.imp=day();save();
   renderChal();renderHome();go("chal");const f=$("#fl");f.style.transition="none";f.style.width="0";void f.offsetWidth;f.style.transition="";tick();wipeClose();busy=false}
@@ -260,7 +260,7 @@ function result(){
   save()}
 async function startQuiz(btn){
   if(busy)return;busy=true;const old=btn.textContent;btn.disabled=true;btn.textContent="A preparar o teste…";
-  try{Q=await genTest(D.cur);qi=0;hits=0;S.pop();qrender();go("quiz")}catch(e){toast(e.message&&e.message.length<160?e.message:"Não consegui criar o teste. Verifica a ligação e a chave em config.js.")}
+  try{Q=await genTest(D.cur);qi=0;hits=0;S.pop();qrender();go("quiz")}catch(e){toast(e.message&&e.message.length<220?e.message:"Não consegui criar o teste. Verifica a ligação e a chave em config.js.")}
   btn.disabled=false;btn.textContent=old;busy=false}
 
 /* ligações */
