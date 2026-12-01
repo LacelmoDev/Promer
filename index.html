@@ -188,7 +188,8 @@ async function ai(p){
       if(r.ok){let j;try{j=JSON.parse((await r.json()).candidates[0].content.parts[0].text)}catch(e){throw new Error("FATAL A IA devolveu uma resposta inválida. Tenta outra vez.")}return j}
       if(r.status==401){const cd=prompt("Código de acesso do Promer:");if(cd){try{localStorage.setItem("promer.code",cd)}catch(e){}}throw new Error("FATAL Código de acesso necessário. Tenta outra vez.")}
       if(r.status!=503&&r.status!=429&&r.status<500){let em="";try{const e=await r.json();em=(e.error&&e.error.message)||(typeof e.error=="string"?e.error:"")}catch(x){}throw new Error("FATAL Erro "+r.status+(em?": "+em.slice(0,140):(MODE=="proxy"?": o servidor /api/ai não foi encontrado. Confirma que a pasta api foi publicada.":". Confirma o modelo e a chave em config.js.")))}
-      msg="A IA está sobrecarregada (erro "+r.status+"). Tenta daqui a um minuto ou usa um modelo mais leve em config.js."
+      let em2="";try{const e=await r.json();em2=(e.error&&e.error.message)||(typeof e.error=="string"?e.error:"")}catch(x){}
+      msg=em2?"Erro "+r.status+": "+em2.slice(0,140):"A IA está sobrecarregada (erro "+r.status+"). Tenta daqui a um minuto ou usa um modelo mais leve."
     }catch(e){clearTimeout(to);if(String(e.message).startsWith("FATAL "))throw new Error(e.message.slice(6));msg=e.name=="AbortError"?"A IA demorou mais de 40 segundos. Usa um modelo mais leve em config.js.":"Sem ligação à IA. Verifica a internet."}
     if(n<2)await sleep(1500*(n+1))
   }

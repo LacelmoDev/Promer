@@ -1,6 +1,7 @@
 // Proxy da IA: guarda a chave no servidor (variável de ambiente) e nunca a envia ao navegador.
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
+  if (req.method === "GET") return res.status(200).json({ ok: true, chave: !!process.env.GEMINI_API_KEY, modelo: process.env.GEMINI_MODEL || "(padrão)", codigoDeAcesso: !!process.env.ACCESS_CODE });
   if (req.method !== "POST") return res.status(405).json({ error: "Método não permitido" });
   const origin = req.headers.origin || "", host = req.headers.host || "";
   if (origin && !origin.endsWith("//" + host)) return res.status(403).json({ error: "Origem não permitida" });
