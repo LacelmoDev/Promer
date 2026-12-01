@@ -3,4 +3,3 @@ opcoes/
 node_modules/
 .vercel/
 .env*
-api/ai.js
